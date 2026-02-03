@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Qualité de l'air</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h1>📡 Qualité de l'air</h1>
+
+  <p id="values">Chargement...</p>
+
+  <canvas id="tempChart"></canvas>
+  <canvas id="co2Chart"></canvas>
+  <canvas id="humChart"></canvas>
+
+<script>
+const API = "https://TON_SERVEUR/data";
+
+fetch(API)
+.then(res => res.json())
+.then(data => {
+  data.reverse();
+
+  const last = data[data.length - 1];
+  document.getElementById("values").innerHTML = `
+    🌡 ${last.temperature} °C |
+    💨 ${last.co2} ppm |
+    💧 ${last.humidity} % |
+    💡 ${last.light}
+  `;
+
+  const labels = data.map(d => new Date(d.date).toLocaleTimeString());
+
+  new Chart(tempChart, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{ label: "Température", data: data.map(d=>d.temperature) }]
+    }
+  });
+
+  new Chart(co2Chart, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{ label: "CO2", data: data.map(d=>d.co2) }]
+    }
+  });
+
+  new Chart(humChart, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{ label: "Humidité", data: data.map(d=>d.humidity) }]
+    }
+  });
+});
+</script>
+
+</body>
+</html>
